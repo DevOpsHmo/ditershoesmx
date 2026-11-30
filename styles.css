@@ -572,7 +572,7 @@ body.fill footer { margin-top: auto; }
   gap: 1rem;
 }
 .band h2 { margin: 0 0 0.25rem; color: #fff; font-size: clamp(1.55rem, 2vw, 2rem); letter-spacing: -0.04em; }
-.band p { margin: 0; color: rgba(255, 255, 255, 0.82); }
+.band p { margin: 0; color: #fff; }
 .page .band { margin-inline: 0; }
 .site-footer {
   display: grid;
@@ -663,6 +663,7 @@ body.fill footer { margin-top: auto; }
   line-height: 1.6;
   font-size: 1.18rem;
 }
+.page .band p { margin: 0; color: #fff; }
 .page a:not(.btn-catalog):not(.btn-wa) { color: inherit; }
 .page .btn-catalog,
 .page .btn-wa { margin-top: 0.6rem; }

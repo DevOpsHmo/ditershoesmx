@@ -791,13 +791,12 @@ function initFaq() {
   document.querySelectorAll(".faq").forEach((group) => {
     const items = [...group.querySelectorAll(":scope > details")];
     items.forEach((item) => {
-      item.querySelector("summary").addEventListener("click", (event) => {
-        event.preventDefault();
-        const willOpen = !item.open;
+      if (!item.getAttribute("name")) item.setAttribute("name", "faq");
+      item.addEventListener("toggle", () => {
+        if (!item.open) return;
         items.forEach((other) => {
           if (other !== item) other.open = false;
         });
-        item.open = willOpen;
       });
     });
   });
