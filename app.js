@@ -92,6 +92,9 @@ const models = [
     { name: "Negro", hex: "#1c1c1c", image: "images/botas-p7-0.jpg" },
     { name: "Moka", hex: "#4a3028", image: "images/botas-p7-1.jpg" }
   ]},
+  { id: "cristina", name: "Botín Cristina", price: 795, sizes: "3 al 6 MX · Tacón 8", colors: [
+    { name: "Negro", hex: "#1c1c1c", image: "images/botas-cristina-negro.jpg" }
+  ]},
   { id: "arkansas", name: "Arkansas", price: 950, sizes: "3 al 6 MX · Tacón 6", colors: [
     { name: "Arena", hex: "#d8d0c4", image: "images/botas-p8-0.jpg" },
     { name: "Negro", hex: "#1c1c1c", image: "images/botas-p8-1.jpg" }
@@ -181,7 +184,8 @@ const models = [
   ]},
   { id: "corea", name: "Corea", price: 485, sizes: "3 al 6 MX", colors: [
     { name: "Café", hex: "#4a3028", image: "images/flats-p8-0.jpg" },
-    { name: "Negro", hex: "#1c1c1c", image: "images/flats-p8-1.jpg" }
+    { name: "Negro", hex: "#1c1c1c", image: "images/flats-p8-1.jpg" },
+    { name: "Late", hex: "#e6dfd4", image: "images/flats-p8-2.jpg" }
   ]},
   { id: "encaje", name: "Encaje", price: 485, sizes: "3 al 6 MX", colors: [
     { name: "Late", hex: "#cbb89a", image: "images/flats-p9-0.jpg" },
@@ -245,6 +249,7 @@ const models = [
   { id: "coquette", name: "Coquette", price: 550, sizes: "2 al 7 MX · Tacón 8", colors: [
     { name: "Amarillo", hex: "#e8d56a", image: "images/zapatillas-coquette-0.jpg" },
     { name: "Rosa", hex: "#e8a8c0", image: "images/zapatillas-coquette-1.jpg" },
+    { name: "Miga", hex: "#f3eee6", image: "images/zapatillas-coquette-2.jpg" },
     { name: "Negro", hex: "#1c1c1c", image: "images/zapatillas-coquette-3.jpg" }
   ]},
   { id: "italia", name: "Italia", price: 550, sizes: "2 al 7 MX · Tacón 10", colors: [
@@ -521,12 +526,12 @@ const catalogColor = {
   victoria: 1,
   cleveland: 1,
   alabama: 1,
+  texas: 2,
   texana: 1,
   fer: 1,
   corea: 1,
   venezuela: 1,
   osiris: 2,
-  coquette: 1,
   italia: 1,
   karime: 1,
   odalya: 2,
