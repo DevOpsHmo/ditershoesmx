@@ -513,8 +513,43 @@ function imgSrc(path) {
   return String(path).replace(/\.(jpe?g|png)$/i, ".webp");
 }
 
+const catalogColor = {
+  "samba-low": 3,
+  ofelia: 2,
+  "tenis-nb": 1,
+  romeo: 1,
+  victoria: 1,
+  cleveland: 1,
+  alabama: 1,
+  texana: 1,
+  fer: 1,
+  corea: 1,
+  venezuela: 1,
+  osiris: 2,
+  coquette: 1,
+  italia: 1,
+  karime: 1,
+  odalya: 2,
+  monica: 1,
+  gloria: 2,
+  karely: 1,
+  lana: 1,
+  marieta: 2,
+  veronica: 2,
+  catalina: 1,
+  madeline: 1,
+  teressa: 1
+};
+
+function colorIndexFor(model) {
+  if (document.body.classList.contains("home")) return 0;
+  const picked = catalogColor[model.id];
+  return Number.isInteger(picked) && picked < model.colors.length ? picked : 0;
+}
+
 function card(model, index) {
-  const color = model.colors[0];
+  const colorAt = colorIndexFor(model);
+  const color = model.colors[colorAt];
   const onHome = document.body.classList.contains("home");
   const eager = index < 2 && !onHome;
   return `
@@ -528,7 +563,7 @@ function card(model, index) {
         <p class="meta">Tallas ${model.sizes}</p>
         <p class="color-name">${color.name}</p>
         <div class="swatches">
-          ${model.colors.map((c, i) => `<button type="button" class="${i === 0 ? "active" : ""}" style="background:${c.hex}" data-index="${i}" aria-label="${c.name}" aria-pressed="${i === 0 ? "true" : "false"}"></button>`).join("")}
+          ${model.colors.map((c, i) => `<button type="button" class="${i === colorAt ? "active" : ""}" style="background:${c.hex}" data-index="${i}" aria-label="${c.name}" aria-pressed="${i === colorAt ? "true" : "false"}"></button>`).join("")}
         </div>
         <div class="sizes" role="group" aria-label="Talla MX">
           ${sizeButtons(model).map((s) => `<button type="button" data-size="${s}" aria-pressed="false"><span>${s}</span><span class="mx"> MX</span></button>`).join("")}
@@ -809,6 +844,21 @@ function initModelCount() {
   });
 }
 
+function initNoZoom() {
+  const inViewer = (event) => event.target instanceof Element && event.target.closest("#lightbox");
+  const blockPinch = (event) => {
+    if (inViewer(event)) return;
+    event.preventDefault();
+  };
+  document.addEventListener("gesturestart", blockPinch, { passive: false });
+  document.addEventListener("gesturechange", blockPinch, { passive: false });
+  document.addEventListener("touchmove", (event) => {
+    if (event.touches.length < 2 || inViewer(event)) return;
+    event.preventDefault();
+  }, { passive: false });
+}
+
+initNoZoom();
 initFaq();
 initModelCount();
 initMenu();
