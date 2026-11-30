@@ -704,12 +704,24 @@ function onGridClick(e) {
   }
 }
 
-function readCategoryParam() {
-  const params = new URLSearchParams(window.location.search);
-  const raw = params.get("cat") || params.get("categoria") || params.get("category");
+function categoryFromRaw(raw) {
   if (!raw || isRetiredCategory(raw)) return "todos";
   const key = categoryKey(raw);
   return categoryNames[key] ? key : "todos";
+}
+
+function readCategoryParam() {
+  const params = new URLSearchParams(window.location.search);
+  const fromQuery = categoryFromRaw(params.get("cat") || params.get("categoria") || params.get("category"));
+  if (fromQuery !== "todos") return fromQuery;
+  let hash = window.location.hash.replace(/^#/, "");
+  try { hash = decodeURIComponent(hash); } catch { /* conserva el fragmento ilegible */ }
+  return categoryFromRaw(hash);
+}
+
+function scrollCatalogToTop() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
 }
 
 function bindCatalog() {
@@ -723,6 +735,7 @@ function bindCatalog() {
     pageWindow = 1;
     renderFilters();
     render();
+    scrollCatalogToTop();
   });
 
   pager.addEventListener("click", (e) => {
@@ -753,6 +766,10 @@ function bindCatalog() {
 
   renderFilters();
   render();
+  if (active !== "todos") {
+    scrollCatalogToTop();
+    window.addEventListener("load", scrollCatalogToTop);
+  }
 }
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
