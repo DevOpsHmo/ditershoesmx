@@ -500,7 +500,7 @@ for (const model of models) {
 }
 
 const catalogModels = models.filter((model) => !isRetiredCategory(model.category));
-const featuredIds = ["dupe-samba", "ofelia", "matilda", "dallas", "claudia", "gali"];
+const featuredIds = ["dupe-samba", "samba-jane", "tenis-nb", "ofelia", "matilda", "dallas", "claudia", "gali"];
 
 function renderFilters() {
   const items = [{ id: "todos", name: "Todos" }, ...categoryOrder.map((id) => ({ id, name: categoryNames[id] }))];
@@ -664,7 +664,16 @@ function onGridClick(e) {
   }
 }
 
+function readCategoryParam() {
+  const params = new URLSearchParams(window.location.search);
+  const raw = params.get("cat") || params.get("categoria") || params.get("category");
+  if (!raw || isRetiredCategory(raw)) return "todos";
+  const key = categoryKey(raw);
+  return categoryNames[key] ? key : "todos";
+}
+
 function bindCatalog() {
+  active = readCategoryParam();
   filters.addEventListener("click", (e) => {
     const btn = e.target.closest("button");
     if (!btn) return;

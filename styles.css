@@ -357,16 +357,17 @@ button, a { -webkit-tap-highlight-color: transparent; }
   padding-top: 0.25rem;
 }
 .order-link {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
   align-items: center;
   justify-content: center;
-  background: var(--wa);
+  background: #25d366;
   color: #fff;
   text-decoration: none;
   border-radius: 999px;
-  padding: 0.48rem 0.8rem;
-  font-size: 0.8rem;
-  font-weight: 560;
+  padding: 0.62rem 0.8rem;
+  font-size: 0.86rem;
+  font-weight: 600;
   line-height: 1.2;
   text-align: center;
   transition: background 0.2s ease, transform 0.2s ease;
@@ -494,6 +495,97 @@ body.fill footer { margin-top: auto; }
   display: block;
   margin-bottom: 1.35rem;
 }
+.page-band {
+  background: #fff;
+  border-radius: 1.45rem;
+  padding: 1.55rem 1.7rem 1.35rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow);
+}
+.section-head h2,
+.order-steps h2 {
+  margin: 0 0 1rem;
+  font-size: clamp(1.7rem, 2.1vw, 2.15rem);
+  font-weight: 680;
+  letter-spacing: -0.035em;
+}
+.cats { padding-top: 1.6rem; }
+.order-steps { padding-top: 1.4rem; padding-bottom: 0.4rem; }
+.accent { box-shadow: inset 0 -0.12em 0 rgba(196, 146, 106, 0.7); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 0.7rem; align-items: center; }
+.trust {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.65rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.trust li {
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.42rem 0.75rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+.cats, .order-steps { padding: 1.1rem var(--gutter) 0.2rem; }
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+.cat-grid a {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  aspect-ratio: 4 / 5;
+  color: #fff;
+  text-decoration: none;
+  background: #efe6dc;
+}
+.cat-grid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+.cat-grid a:hover img { transform: scale(1.04); }
+.cat-grid span {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  background: rgba(23, 21, 19, 0.8);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  font-weight: 650;
+}
+@media (min-width: 1101px) {
+  .featured .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.band {
+  margin: 1.5rem var(--gutter) 0.3rem;
+  padding: 1.45rem 1.5rem;
+  border-radius: 1.35rem;
+  background: #171513;
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+.band h2 { margin: 0 0 0.25rem; color: #fff; font-size: clamp(1.55rem, 2vw, 2rem); letter-spacing: -0.04em; }
+.band p { margin: 0; color: rgba(255, 255, 255, 0.82); }
+.page .band { margin-inline: 0; }
+.site-footer {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1.5fr;
+  gap: 1.3rem 2rem;
+  padding: 2.1rem var(--gutter) 2.4rem;
+  border-top: 1px solid rgba(23, 21, 19, 0.08);
+}
+.site-footer > :last-child { padding-right: 4.8rem; }
+.site-footer strong { display: block; margin-bottom: 0.3rem; }
+.site-footer p, .site-footer a { margin: 0.15rem 0; color: #3f3833; text-decoration: none; display: block; }
+.site-footer nav { display: flex; flex-direction: column; gap: 0.3rem; }
+.sizes button { font-size: 0.7rem; padding: 0.16rem 0.4rem; }
 .mosaic {
   display: grid;
   grid-template-columns: 1.35fr 1fr;
@@ -793,7 +885,19 @@ footer a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
   .sheet,
   .metrics,
   .steps,
-  .faq { grid-template-columns: 1fr; }
+  .faq,
+  .band,
+  .site-footer { grid-template-columns: 1fr; }
+  .cat-grid, .featured .grid { grid-template-columns: 1fr 1fr; }
+  .band { flex-direction: column; align-items: flex-start; }
+  .band p { padding-right: 3.4rem; }
+  .site-footer {
+    padding-right: calc(var(--gutter) + 4.6rem);
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  }
+  .site-footer > :last-child { padding-right: 0; }
+  .hero-actions .btn-wa,
+  .hero-actions .btn-catalog { width: 100%; }
   .mosaic { min-height: 280px; }
   .sheet-lead,
   .envios-layout .sheet-lead { grid-row: auto; }
@@ -849,7 +953,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
     min-height: 56px;
     right: 0.9rem;
   }
-  footer {
+  footer:not(.site-footer) {
     padding-right: 5.4rem;
     padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
