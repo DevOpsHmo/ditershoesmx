@@ -432,7 +432,8 @@ function pageSize() {
 }
 
 function money(n) {
-  return `$${n}`;
+  const [pesos, cents] = Number(n).toFixed(2).split(".");
+  return `$${pesos}<span class="price-cents">.${cents}</span><span class="price-mxn">MXN</span>`;
 }
 
 function sizeButtons(model) {

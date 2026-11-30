@@ -314,9 +314,26 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .price {
   margin: 0;
-  font-size: 1.02rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  color: #936e50;
+  font-size: 1.35rem;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.price-cents {
+  font-size: 0.55em;
+  font-weight: 700;
+  letter-spacing: 0;
+  position: relative;
+  top: -0.62em;
+  line-height: 0;
+}
+.price-mxn {
+  font-size: 0.46em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin-left: 0.38em;
 }
 .meta, .color-name {
   margin: 0;
@@ -937,7 +954,7 @@ footer a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
   .card-photo img { position: absolute; }
   .card-body { padding: 0.65rem 0.7rem 0.75rem; gap: 0.28rem; }
   .model { font-size: 0.96rem; }
-  .price { font-size: 0.95rem; }
+  .price { font-size: 1.08rem; }
   .meta { font-size: 0.68rem; }
   .color-name { font-size: 0.72rem; }
   .mx { display: none; }
