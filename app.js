@@ -500,7 +500,7 @@ for (const model of models) {
 }
 
 const catalogModels = models.filter((model) => !isRetiredCategory(model.category));
-const featuredIds = ["samba-jane", "dallas", "claudia", "gali", "ofelia", "dakota", "matilda", "tenis-nb"];
+const featuredIds = ["alejandra", "boston", "loretta-polka", "montana", "atziry", "odalya", "dafne", "gali"];
 
 function renderFilters() {
   const items = [{ id: "todos", name: "Todos" }, ...categoryOrder.map((id) => ({ id, name: categoryNames[id] }))];
