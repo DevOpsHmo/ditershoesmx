@@ -2,6 +2,16 @@
   "cleanUrls": true,
   "redirects": [
     {
+      "source": "/nosotros",
+      "destination": "/nosotras",
+      "permanent": true
+    },
+    {
+      "source": "/nosotros.html",
+      "destination": "/nosotras",
+      "permanent": true
+    },
+    {
       "source": "/:slug(pantunflas|pantunfla|pantuflas|pantufla|Pantunflas|Pantunfla|Pantuflas|Pantufla|PANTUNFLAS|PANTUNFLA|PANTUFLAS|PANTUFLA)",
       "destination": "/catalogo",
       "permanent": true
