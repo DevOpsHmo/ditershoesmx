@@ -51,7 +51,7 @@ const models = [
     price: 600,
     sizes: "3 al 6 MX",
     colors: [
-      { name: "Olivo", hex: "#5d6848", image: "images/matilda-olivo.jpg" },
+      { name: "Olivo", hex: "#5d6848", image: "images/matilda-olivo.jpg?v=2" },
       { name: "Late", hex: "#cbb8a4", image: "images/matilda-late.jpg" },
       { name: "Café", hex: "#6b4638", image: "images/matilda-cafe.jpg" }
     ]
@@ -516,7 +516,7 @@ function renderFilters() {
 }
 
 function imgSrc(path) {
-  return String(path).replace(/\.(jpe?g|png)$/i, ".webp");
+  return String(path).replace(/\.(jpe?g|png)(?=\?|$)/i, ".webp");
 }
 
 const catalogColor = {
