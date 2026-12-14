@@ -409,18 +409,10 @@ const models = [
 const filters = document.getElementById("filters");
 const grid = document.getElementById("grid");
 const pager = document.getElementById("pager");
-const dialog = document.getElementById("lightbox");
-const dialogImg = document.getElementById("lightbox-img");
-
-function openPhoto() {
-  if (dialog) dialog.showModal();
-}
-
-if (dialog) {
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-}
+const quickview = document.getElementById("quickview");
+let qvModel = null;
+let qvColor = 0;
+let qvSize = "";
 
 let active = "todos";
 let page = 1;
@@ -510,9 +502,32 @@ const featuredIds = ["alejandra", "boston", "loretta-polka", "montana", "atziry"
 
 function renderFilters() {
   const items = [{ id: "todos", name: "Todos" }, ...categoryOrder.map((id) => ({ id, name: categoryNames[id] }))];
-  filters.innerHTML = items.map((item) =>
+  filters.querySelectorAll("button").forEach((button) => button.remove());
+  if (!filters.querySelector(".filter-indicator")) {
+    filters.insertAdjacentHTML("afterbegin", `<span class="filter-indicator" aria-hidden="true"></span>`);
+  }
+  filters.insertAdjacentHTML("beforeend", items.map((item) =>
     `<button type="button" data-id="${item.id}" class="${item.id === active ? "active" : ""}">${item.name}</button>`
-  ).join("");
+  ).join(""));
+  requestAnimationFrame(placeIndicator);
+}
+
+let indicatorReady = false;
+
+function placeIndicator() {
+  if (!filters) return;
+  const indicator = filters.querySelector(".filter-indicator");
+  const button = filters.querySelector("button.active");
+  if (!indicator || !button) return;
+  if (!indicatorReady) indicator.style.transition = "none";
+  indicator.style.width = `${button.offsetWidth}px`;
+  indicator.style.height = `${button.offsetHeight}px`;
+  indicator.style.transform = `translate(${button.offsetLeft}px, ${button.offsetTop}px)`;
+  if (!indicatorReady) {
+    indicator.offsetHeight;
+    indicator.style.transition = "";
+    indicatorReady = true;
+  }
 }
 
 function imgSrc(path) {
@@ -553,15 +568,25 @@ function colorIndexFor(model) {
   return Number.isInteger(picked) && picked < model.colors.length ? picked : 0;
 }
 
+function secondPhoto(model, index) {
+  const current = model.colors[index];
+  if (!current) return "";
+  const other = model.colors.find((color, i) => i !== index && color.image && color.image !== current.image);
+  if (other) return other.image;
+  return current.worn || "";
+}
+
 function card(model, index) {
   const colorAt = colorIndexFor(model);
   const color = model.colors[colorAt];
   const onHome = document.body.classList.contains("home");
   const eager = index < 2 && !onHome;
+  const alt = secondPhoto(model, colorAt);
   return `
-    <article class="card" data-model="${model.id}">
-      <div class="card-photo">
-        <img src="${imgSrc(color.image)}" alt="${model.name} ${color.name}" width="800" height="1000" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />
+    <article class="card" data-model="${model.id}" style="--i:${index % 6}">
+      <div class="card-photo"${alt ? ` data-alt="${imgSrc(alt)}"` : ""}>
+        <img class="photo-main" src="${imgSrc(color.image)}" alt="${model.name} ${color.name}" width="800" height="1000" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" />
+        <img class="photo-alt" alt="" width="800" height="1000" decoding="async" />
       </div>
       <div class="card-body">
         <h3 class="model">${model.name}</h3>
@@ -685,9 +710,20 @@ function onGridClick(e) {
   }
 
   if (swatch) {
-    const color = model.colors[Number(swatch.dataset.index)];
-    cardEl.querySelector("img").src = imgSrc(color.image);
-    cardEl.querySelector("img").alt = `${model.name} ${color.name}`;
+    const colorIndex = Number(swatch.dataset.index);
+    const color = model.colors[colorIndex];
+    const photo = cardEl.querySelector(".photo-main");
+    photo.src = imgSrc(color.image);
+    photo.alt = `${model.name} ${color.name}`;
+    photo.classList.remove("is-loaded");
+    prepareImage(photo);
+    const alt = secondPhoto(model, colorIndex);
+    const frame = cardEl.querySelector(".card-photo");
+    const altImg = frame.querySelector(".photo-alt");
+    if (alt) frame.dataset.alt = imgSrc(alt);
+    else delete frame.dataset.alt;
+    delete frame.dataset.altReady;
+    if (altImg) altImg.removeAttribute("src");
     cardEl.querySelector(".color-name").textContent = color.name;
     cardEl.querySelectorAll(".swatches button").forEach((b) => {
       b.classList.remove("active");
@@ -698,11 +734,11 @@ function onGridClick(e) {
     syncOrder(cardEl, model);
   }
 
-  if (img && dialogImg) {
-    dialogImg.src = img.src;
-    dialogImg.alt = img.alt;
-    openPhoto();
-  }
+  if (img || (!sizeBtn && !order && !swatch && eventTargetIsCardBody(e))) openQuickView(model, cardEl);
+}
+
+function eventTargetIsCardBody(e) {
+  return Boolean(e.target.closest(".card-body"));
 }
 
 function categoryFromRaw(raw) {
@@ -778,6 +814,7 @@ let revealObserver = null;
 
 function revealCards() {
   const cards = grid.querySelectorAll(".card");
+  prepareImages(grid);
   if (reduceMotion || !("IntersectionObserver" in window)) {
     cards.forEach((card) => card.classList.add("is-in"));
     return;
@@ -795,6 +832,11 @@ function revealCards() {
 }
 
 function initStaticReveals() {
+  document.querySelectorAll(".faq, .facts, .steps, .cat-grid").forEach((group) => {
+    [...group.querySelectorAll(":scope > .reveal")].forEach((node, index) => {
+      if (!node.style.getPropertyValue("--i")) node.style.setProperty("--i", String(index));
+    });
+  });
   const nodes = document.querySelectorAll(".reveal");
   if (!nodes.length) return;
   if (reduceMotion || !("IntersectionObserver" in window)) {
@@ -868,7 +910,7 @@ function initModelCount() {
 }
 
 function initNoZoom() {
-  const inViewer = (event) => event.target instanceof Element && event.target.closest("#lightbox");
+  const inViewer = (event) => event.target instanceof Element && event.target.closest("#quickview");
   const blockPinch = (event) => {
     if (inViewer(event)) return;
     event.preventDefault();
@@ -881,10 +923,120 @@ function initNoZoom() {
   }, { passive: false });
 }
 
+function prepareImage(img) {
+  if (!(img instanceof HTMLImageElement) || img.dataset.watched === "1") return;
+  img.dataset.watched = "1";
+  const done = () => {
+    img.classList.add("is-loaded");
+    img.closest(".card-photo, .hero-photo, .cat-grid a, .qv-frame")?.classList.add("is-ready");
+  };
+  if (img.complete && img.naturalWidth) done();
+  else {
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+  }
+}
+
+function prepareImages(root) {
+  (root || document).querySelectorAll("img").forEach(prepareImage);
+}
+
+function qvOrderLink(model, color, size) {
+  const text = size
+    ? `Hola, quiero pedir ${model.name} color ${color.name}. Talla: ${size} MX`
+    : `Hola, quiero pedir ${model.name} color ${color.name}.`;
+  return `https://wa.me/${WA}?text=${encodeURIComponent(text)}`;
+}
+
+function paintQuickView() {
+  if (!quickview || !qvModel) return;
+  const color = qvModel.colors[qvColor];
+  quickview.querySelector(".qv-name").textContent = qvModel.name;
+  quickview.querySelector(".qv-price").innerHTML = money(qvModel.price);
+  quickview.querySelector(".qv-meta").textContent = `Tallas ${qvModel.sizes}`;
+  quickview.querySelector(".qv-color").textContent = color.name;
+  const photo = quickview.querySelector(".qv-photo");
+  photo.classList.remove("is-loaded");
+  quickview.querySelector(".qv-frame").classList.remove("is-ready");
+  photo.src = imgSrc(color.image);
+  photo.alt = `${qvModel.name} ${color.name}`;
+  prepareImage(photo);
+  quickview.querySelector(".qv-film").innerHTML = qvModel.colors.map((item, index) =>
+    `<button type="button" class="${index === qvColor ? "active" : ""}" data-index="${index}" aria-label="${item.name}" aria-pressed="${index === qvColor ? "true" : "false"}"><img src="${imgSrc(item.image)}" alt="" width="120" height="150" /></button>`
+  ).join("");
+  prepareImages(quickview.querySelector(".qv-film"));
+  quickview.querySelector(".qv-sizes").innerHTML = sizeButtons(qvModel).map((size) =>
+    `<button type="button" data-size="${size}" class="${size === qvSize ? "active" : ""}" aria-pressed="${size === qvSize ? "true" : "false"}"><span>${size}</span><span class="mx"> MX</span></button>`
+  ).join("");
+  quickview.querySelector(".qv-order").href = qvOrderLink(qvModel, color, qvSize);
+}
+
+function openQuickView(model, cardEl) {
+  if (!quickview || !model) return;
+  const swatch = cardEl.querySelector(".swatches button.active");
+  qvModel = model;
+  qvColor = swatch ? Number(swatch.dataset.index) : 0;
+  qvSize = cardEl.dataset.size || "";
+  paintQuickView();
+  if (!quickview.open) quickview.showModal();
+}
+
+function initQuickView() {
+  if (!quickview) return;
+  quickview.addEventListener("click", (event) => {
+    if (event.target === quickview) {
+      quickview.close();
+      return;
+    }
+    const colorBtn = event.target.closest(".qv-film button");
+    const sizeBtn = event.target.closest(".qv-sizes button");
+    if (colorBtn) {
+      qvColor = Number(colorBtn.dataset.index);
+      paintQuickView();
+    }
+    if (sizeBtn) {
+      qvSize = sizeBtn.dataset.size;
+      paintQuickView();
+    }
+  });
+}
+
+function initNavCompact() {
+  const header = document.querySelector(".site-header");
+  if (!header) return;
+  const apply = () => {
+    header.classList.toggle("is-compact", window.scrollY > 28);
+    document.documentElement.style.setProperty("--header-h", `${header.offsetHeight}px`);
+  };
+  apply();
+  window.addEventListener("scroll", apply, { passive: true });
+  window.addEventListener("resize", () => {
+    apply();
+    placeIndicator();
+  });
+}
+
+function initAltPhotos() {
+  document.addEventListener("pointerover", (event) => {
+    const photo = event.target instanceof Element ? event.target.closest(".card-photo") : null;
+    if (!photo || !photo.dataset.alt || photo.dataset.altReady === "1") return;
+    if (!window.matchMedia("(hover: hover) and (min-width: 861px)").matches) return;
+    const alt = photo.querySelector(".photo-alt");
+    if (!alt) return;
+    alt.src = photo.dataset.alt;
+    photo.dataset.altReady = "1";
+    prepareImage(alt);
+  });
+}
+
 initNoZoom();
 initFaq();
 initModelCount();
 initMenu();
+initNavCompact();
+initQuickView();
+initAltPhotos();
+prepareImages(document);
 initStaticReveals();
 clearRetiredCategoryRoute();
 if (filters && grid && pager) bindCatalog();

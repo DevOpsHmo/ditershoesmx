@@ -11,10 +11,12 @@
   <meta name="apple-mobile-web-app-title" content="DiterShoes" />
   <meta name="description" content="Encuentra calzado en tendencia en DiterShoes. Modelos Dupe Samba, Ofelia y Matilda en tallas 3 a 7 MX. Pide por WhatsApp al 662 174 6719." />
   <link rel="preload" as="font" href="fonts/inter-latin.woff2" type="font/woff2" crossorigin />
+  <link rel="preload" as="font" href="fonts/instrument-serif-italic.woff2" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="site-header">
+    <div class="nav-pill">
     <a class="brand" href="/">DITERSHOES</a>
     <nav id="site-nav" class="site-nav" aria-label="Principal">
       <a href="/">Inicio</a>
@@ -29,6 +31,7 @@
         <span></span><span></span><span></span>
       </button>
     </div>
+    </div>
   </header>
 
   <main>
@@ -40,7 +43,7 @@
       <div class="grid" id="grid"></div>
       <nav class="pager" id="pager" aria-label="Páginas del catálogo" hidden></nav>
     </section>
-    <section class="band">
+    <section class="band reveal">
       <div>
         <h2>Escríbenos por WhatsApp</h2>
         <p>662 174 6719 · Hermosillo, Sonora</p>
@@ -73,9 +76,22 @@
     </svg>
   </a>
 
-  <dialog id="lightbox">
-    <form method="dialog"><button class="close" aria-label="Cerrar">×</button></form>
-    <img id="lightbox-img" alt="" width="800" height="1000" />
+  <dialog id="quickview" class="quickview">
+    <div class="qv-panel">
+      <form method="dialog"><button class="close" aria-label="Cerrar">×</button></form>
+      <div class="qv-frame">
+        <img class="qv-photo" alt="" width="800" height="1000" />
+      </div>
+      <div class="qv-film" aria-label="Colores"></div>
+      <div class="qv-body">
+        <h2 class="qv-name"></h2>
+        <p class="qv-price price"></p>
+        <p class="qv-meta meta"></p>
+        <p class="qv-color color-name"></p>
+        <div class="sizes qv-sizes" role="group" aria-label="Talla MX"></div>
+        <a class="btn-wa qv-order" href="#" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+      </div>
+    </div>
   </dialog>
 
   <script src="app.js" defer></script>
